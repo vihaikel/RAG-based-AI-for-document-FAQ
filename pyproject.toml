@@ -1,0 +1,24 @@
+[project]
+name = "rag-assistant"
+version = "0.1.0"
+description = "Tanya jawab dokumen berbahasa Indonesia berbasis RAG, dengan kutipan halaman"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "google-genai>=3.12.0",
+    "httpx2>=2.18.1",
+    "pillow>=13.0.0",
+    "pypdfium2>=5.16.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.11,<0.11"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,6 @@
+.*
+!.env.example
+!.gitattributes
+!.gitignore
+!.python-version
+__pycache__/
