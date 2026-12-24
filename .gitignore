@@ -5,5 +5,5 @@
 !.gitignore
 !.python-version
 !.streamlit/
-.streamlit/secrets.toml
+**/.streamlit/secrets.toml
 __pycache__/

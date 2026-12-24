@@ -52,6 +52,17 @@ def test_prefix_only_reaches_dense_model(fakes, name):
     assert (query.sparse.indices, query.sparse.values) == ([7], [1.0])
 
 
+def test_saved_vectors_skip_the_model(fakes):
+    saved = np.array([[0.0, 1.0], [0.5, 0.5]], dtype=np.float32)
+    embedder = Embedder("google/embeddinggemma-300m", document_vectors=saved)
+    documents = embedder.documents(["satu", "dua"])
+    assert [document.dense for document in documents] == saved.tolist()
+    assert fakes.dense == []
+    assert fakes.sparse == ["satu", "dua"]
+    with pytest.raises(ValueError):
+        embedder.documents(["satu"])
+
+
 def test_bm25_runs_without_stemmer(fakes):
     Embedder("google/embeddinggemma-300m")
     assert fakes.sparse_options["disable_stemmer"] is True

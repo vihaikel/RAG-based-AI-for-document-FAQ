@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+import numpy as np
 from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import models
 
@@ -42,7 +43,8 @@ DENSE_MODELS = {
 class Embedder:
     """Ubah teks menjadi vektor makna (dense) dan vektor kata kunci (BM25)."""
 
-    def __init__(self, model_name: str) -> None:
+    def __init__(self, model_name: str, document_vectors: np.ndarray | None = None) -> None:
+        """`document_vectors`: vektor makna yang sudah jadi, dipakai oleh `documents`."""
         if model_name not in DENSE_MODELS:
             raise RetrievalError(
                 f"Model embedding tidak dikenal: {model_name}. "
@@ -50,6 +52,7 @@ class Embedder:
             )
         self.model_name = model_name
         self._prefixes = DENSE_MODELS[model_name]
+        self._document_vectors = document_vectors
         cache_dir = str(config.MODEL_CACHE_DIR)
         try:
             self._dense = TextEmbedding(model_name, cache_dir=cache_dir)
@@ -64,9 +67,11 @@ class Embedder:
             ) from error
 
     def documents(self, texts: list[str]) -> list[Vectors]:
-        prefixed = [self._prefixes.document_prefix + text for text in texts]
-        # Ukuran batch bawaan (256) menghabiskan RAM di laptop.
-        dense = self._dense.embed(prefixed, batch_size=8)
+        dense = self._document_vectors
+        if dense is None:
+            prefixed = [self._prefixes.document_prefix + text for text in texts]
+            # Ukuran batch bawaan (256) menghabiskan RAM di laptop.
+            dense = self._dense.embed(prefixed, batch_size=8)
         sparse = self._sparse.embed(texts)
         return [_vectors(*pair) for pair in zip(dense, sparse, strict=True)]
 
