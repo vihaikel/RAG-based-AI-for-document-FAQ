@@ -24,8 +24,8 @@ Laporan lengkap: [pencarian](evaluation/results/retrieval.md), [jawaban](evaluat
 Yang diperlukan: Docker dengan Compose, ruang disk sekitar 3 GB, dan internet untuk pertama kali.
 
 ```bash
-git clone https://github.com/vihaikel/RAG-based-AI-for-document-FAQ.git
-cd RAG-based-AI-for-document-FAQ
+git clone https://github.com/vihaikel/RAG-based-AI-for-document-QnA.git
+cd RAG-based-AI-for-document-QnA
 docker compose up
 ```
 
@@ -110,6 +110,7 @@ Pertanyaan yang hasilnya sudah tersimpan tidak dikirim ulang ke Gemini. Untuk me
 |---|---|
 | `src/rag_assistant/` | Pemrosesan dokumen, pencarian, penyusunan jawaban, dan API |
 | `ui/` | Tampilan Streamlit |
+| `cloud/` | Berkas masuk untuk Streamlit Community Cloud: tampilan, API, dan Qdrant di satu proses |
 | `evaluation/` | Pertanyaan uji, skrip, dan hasil |
-| `data/` | Hasil OCR dan potongan teks |
+| `data/` | Hasil OCR, potongan teks, dan vektornya. Setelah potongan berubah, jalankan `uv run python -m rag_assistant.retrieval export` |
 | `tests/` | Tes otomatis |

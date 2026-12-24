@@ -1,2 +1,4 @@
 # Hash isi data/chunks.jsonl harus sama di Windows dan Docker.
 data/** text eol=lf
+# Berkas biner rusak jika akhir barisnya diubah.
+data/*.npz binary
