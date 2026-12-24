@@ -5,10 +5,12 @@ description = "Tanya jawab dokumen berbahasa Indonesia berbasis RAG, dengan kuti
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "fastembed>=0.10.0",
     "google-genai>=3.12.0",
     "httpx2>=2.18.1",
     "pillow>=13.0.0",
     "pypdfium2>=5.16.0",
+    "qdrant-client>=1.21.0",
 ]
 
 [build-system]
@@ -17,6 +19,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [dependency-groups]
 dev = [
