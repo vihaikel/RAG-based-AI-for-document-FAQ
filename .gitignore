@@ -3,4 +3,6 @@
 !.gitattributes
 !.gitignore
 !.python-version
+!.streamlit/
+.streamlit/secrets.toml
 __pycache__/
