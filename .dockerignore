@@ -1,0 +1,10 @@
+# Semua diabaikan kecuali yang disebut, supaya .env dan PDF tidak pernah ikut.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!ui
+!.streamlit/config.toml
+!data/chunks.jsonl
+**/__pycache__

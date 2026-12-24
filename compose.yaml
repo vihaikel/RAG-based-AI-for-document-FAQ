@@ -1,3 +1,7 @@
+x-app: &app
+  build: .
+  image: rag-doc-assistant
+
 services:
   qdrant:
     image: qdrant/qdrant:v1.21.0
@@ -5,6 +9,71 @@ services:
       - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage
+    healthcheck:
+      # Image Qdrant tidak punya curl atau wget.
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && head -n 1 <&3 | grep -q 200
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  # Mengisi Qdrant satu kali, lalu berhenti. Dilewati jika datanya sudah lengkap.
+  index:
+    <<: *app
+    command: python -m rag_assistant.retrieval index
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - models:/app/.cache/fastembed
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: uvicorn rag_assistant.api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    env_file:
+      # Tanpa .env, API tetap berjalan dan menampilkan halaman relevan tanpa jawaban.
+      - path: .env
+        required: false
+    volumes:
+      - models:/app/.cache/fastembed
+    depends_on:
+      index:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  ui:
+    <<: *app
+    command: streamlit run ui/app.py
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      API_URL: http://api:8000
+      # Mengganti 127.0.0.1 di .streamlit/config.toml, yang tidak terjangkau dari luar kontainer.
+      STREAMLIT_SERVER_ADDRESS: 0.0.0.0
+      # Tanpa ini, log menampilkan alamat IP publik yang sebenarnya tidak bisa dibuka.
+      STREAMLIT_BROWSER_SERVER_ADDRESS: 127.0.0.1
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   qdrant_data:
+  models:
