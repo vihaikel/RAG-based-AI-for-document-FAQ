@@ -2,6 +2,8 @@
 
 Aplikasi tanya jawab atas Pedoman Magang 2026 Universitas Negeri Surabaya (299 halaman). Setiap jawaban menyebut halaman sumbernya, dan aplikasi mengatakan "tidak ditemukan" jika jawabannya tidak ada di dokumen.
 
+**[Coba aplikasinya](https://intern-guide-ai.streamlit.app/)** tanpa memasang apa pun. Aplikasi tidur setelah 12 jam tanpa pengunjung. Jika sedang tidur, tekan tombol untuk membangunkannya dan tunggu beberapa menit.
+
 ![Demo: satu pertanyaan dijawab beserta sumbernya, satu lagi ditolak karena tidak ada di pedoman](docs/demo.gif)
 
 ## Hasil evaluasi
